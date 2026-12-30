@@ -10,6 +10,31 @@
     @media only screen and (max-width: $bp-small) {
         padding: 1rem;
     }
+
+    &:hover .actionButton {
+        opacity: 0.4;
+
+        &:hover {
+            opacity: 1;
+        }
+    }
+}
+
+.actionButton {
+    padding: 1rem 1rem !important;
+    opacity: 0;
+
+    &Edit {
+        background-color: green !important;
+    }
+
+    &Delete {
+        background-color: red !important;
+    }
+
+    @media (hover: none) {
+        opacity: 1;
+    }
 }
 
 .listItemsWrapper {

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import { Check, Plus } from "lucide-react";
+import { Check, PencilIcon, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -8,6 +8,7 @@ import backendClient from "@/backendClient";
 import BackdropWithSpinner from "@/components/ui/backdropwithspinner";
 import {
   Item,
+  ItemActions,
   ItemContent,
   ItemDescription,
   ItemTitle,
@@ -132,11 +133,19 @@ const ListItems = () => {
 
 const ListItemRow = ({ listItem } : { listItem : ListItem }) => {
     return (
-        <Item className="taskWrapper border-gray-400 flex-col content-start" variant="outline" size="default">
-            <ItemContent>
+        <Item className="taskWrapper border-gray-400 " variant="outline" size="default">
+            <ItemContent className="flex-col content-start">
                 <ItemTitle>{listItem.item}</ItemTitle>
                 <ItemDescription className="text-start">{listItem.description}</ItemDescription>
             </ItemContent>
+            <ItemActions className="flex flex-row">
+                <Button className="actionButton actionButtonEdit">
+                    <PencilIcon />
+                </Button>
+                <Button className="actionButton actionButtonDelete">
+                    <Trash2 />
+                </Button>
+            </ItemActions>
         </Item>
     )
 }
