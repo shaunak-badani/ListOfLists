@@ -6,6 +6,7 @@ import useGlobalStore from './store/store'
 import ErrorOverlay from './model-cards/error-overlay'
 import { Routes, Route } from "react-router-dom";
 import Home from './pages/Home'
+import ListItems from './pages/ListItems'
 import { BrowserRouter } from "react-router-dom";
 
 function App() {
@@ -30,6 +31,7 @@ function App() {
           <main className="max-w-4xl mx-auto flex flex-col gap-16">
           <Routes>
             <Route path="/" element={<Home />} />
+            <Route path="/item/:listId" element={<ListItems />} />
             {/* Add a catch-all for 404 */}
             <Route path="*" element={<h2>404 - Page Not Found</h2>} />
           </Routes>
