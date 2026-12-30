@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import backendClient from "@/backendClient";
 import BackdropWithSpinner from "@/components/ui/backdropwithspinner";
+import { Card, CardContent } from "@/components/ui/card";
 import {
   Item,
   ItemActions,
@@ -39,6 +40,8 @@ const ListItems = () => {
     const [isAdding, setAdding] = useState<boolean>(false);
     const [newItem, setNewItem] = useState("");
     const [newDescription, setNewDescription] = useState("");
+
+    const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
 
     useEffect(() => {
         const fetchListItems = async () => {
@@ -84,6 +87,37 @@ const ListItems = () => {
         }
     }
 
+    const handleUpdateListItem = async (id: number, item: string, description: string) => {
+        setLoading(true);
+        try {
+            const updatedItem: ListItem = (await backendClient.put(`/list-items/${id}`, {
+                item,
+                description
+            })).data;
+            setListItems(prevItems => prevItems.map(li => li.id === id ? updatedItem : li));
+        }
+        catch (err) {
+            console.log("Error :", err);
+        }
+        finally {
+            setLoading(false);
+        }
+    }
+
+    const handleDeleteListItem = async (id: number) => {
+        setLoading(true);
+        try {
+            await backendClient.delete(`/list-items/${id}`);
+            setListItems(prevItems => prevItems.filter(li => li.id !== id));
+        }
+        catch (err) {
+            console.log("Error :", err);
+        }
+        finally {
+            setLoading(false);
+        }
+    }
+
     let newListItemForm = null;
 
     if (isAdding) {
@@ -119,7 +153,14 @@ const ListItems = () => {
             {list && <h6 className="text-xl">{list.title}</h6>}
             <div className="listItemsWrapper">
                 <div>
-                    {listItems.map(listItem => <ListItemRow key={listItem.id} listItem={listItem} />)}
+                    {listItems.map(listItem => (
+                    <ListItemRow
+                        key={listItem.id}
+                        listItem={listItem}
+                        onUpdate={handleUpdateListItem}
+                        onDelete={setConfirmDeleteId}
+                    />
+                ))}
                     {newListItemForm}
                 </div>
                 <Button className="rounded-2xl m-8 sm:m-8" onClick={() => setAdding(true)}>
@@ -127,11 +168,78 @@ const ListItems = () => {
                 </Button>
             </div>
             {isLoading && <BackdropWithSpinner />}
+            {confirmDeleteId !== null && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+                    <Card className="max-w-md p-6 bg-black shadow-xl">
+                        <CardContent className="text-white">
+                            <h2 className="text-2xl font-bold mb-4">Delete item?</h2>
+                            <p>This action cannot be undone.</p>
+                        </CardContent>
+                        <div className="flex gap-2 mt-4 justify-center">
+                            <Button
+                                onClick={() => setConfirmDeleteId(null)}
+                                className="text-sm bg-white text-black hover:bg-white hover:underline"
+                            >
+                                Cancel
+                            </Button>
+                            <Button
+                                onClick={() => {
+                                    handleDeleteListItem(confirmDeleteId);
+                                    setConfirmDeleteId(null);
+                                }}
+                                className="text-sm bg-red-600 text-white hover:bg-red-700"
+                            >
+                                Delete
+                            </Button>
+                        </div>
+                    </Card>
+                </div>
+            )}
         </>
     )
 };
 
-const ListItemRow = ({ listItem } : { listItem : ListItem }) => {
+const ListItemRow = ({ listItem, onUpdate, onDelete } : {
+    listItem : ListItem;
+    onUpdate : (id: number, item: string, description: string) => void;
+    onDelete : (id: number) => void;
+}) => {
+    const [isEditing, setEditing] = useState(false);
+    const [editItem, setEditItem] = useState(listItem.item);
+    const [editDescription, setEditDescription] = useState(listItem.description);
+
+    const handleSubmit = (e: React.FormEvent) => {
+        e.preventDefault();
+        onUpdate(listItem.id, editItem, editDescription);
+        setEditing(false);
+    }
+
+    if (isEditing) {
+        return (
+            <Item className="taskWrapper border-gray-400 flex-col content-center" variant="outline" size="default">
+                <form onSubmit={handleSubmit} className="flex w-full flex-col gap-4">
+                    <ItemContent>
+                        <Input
+                            type="text"
+                            className="mb-4"
+                            value={editItem}
+                            onChange={(e) => setEditItem(e.target.value)}
+                        />
+                        <ItemDescription>
+                            <Textarea
+                                value={editDescription}
+                                onChange={(e) => setEditDescription(e.target.value)}
+                            />
+                        </ItemDescription>
+                    </ItemContent>
+                    <Button type="submit" className="bg-green-500">
+                        <Check />
+                    </Button>
+                </form>
+            </Item>
+        )
+    }
+
     return (
         <Item className="taskWrapper border-gray-400 " variant="outline" size="default">
             <ItemContent className="flex-col content-start">
@@ -139,10 +247,10 @@ const ListItemRow = ({ listItem } : { listItem : ListItem }) => {
                 <ItemDescription className="text-start">{listItem.description}</ItemDescription>
             </ItemContent>
             <ItemActions className="flex flex-row">
-                <Button className="actionButton actionButtonEdit">
+                <Button className="actionButton actionButtonEdit" onClick={() => setEditing(true)}>
                     <PencilIcon />
                 </Button>
-                <Button className="actionButton actionButtonDelete">
+                <Button className="actionButton actionButtonDelete" onClick={() => onDelete(listItem.id)}>
                     <Trash2 />
                 </Button>
             </ItemActions>
