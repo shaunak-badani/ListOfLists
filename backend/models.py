@@ -2,9 +2,10 @@ from sqlalchemy import create_engine, Column, Integer, String
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker
 from schema import Base, MasterList, ListItem
+from sqlalchemy.pool import NullPool
 
 DATABASE_URL = "sqlite+libsql://localhost:8080?secure=false"
-engine = create_engine(DATABASE_URL)
+engine = create_engine(DATABASE_URL, poolclass=NullPool)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 def create_db():

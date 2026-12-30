@@ -51,3 +51,26 @@ class ListItemResponse(BaseModel):
 
     class Config:
         orm_mode = True  # This tells Pydantic to treat the SQLAlchemy model as a dict
+
+
+class MasterListCreate(BaseModel):
+    title: str
+    description: Optional[str] = None
+
+
+class MasterListUpdate(BaseModel):
+    title: Optional[str] = None
+    description: Optional[str] = None
+
+
+class ListItemCreate(BaseModel):
+    list_id: int
+    item: str
+    description: Optional[str] = None
+    photo: Optional[str] = None
+
+
+class ListItemUpdate(BaseModel):
+    item: Optional[str] = None
+    description: Optional[str] = None
+    photo: Optional[str] = None

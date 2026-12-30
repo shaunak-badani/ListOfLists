@@ -1,16 +1,43 @@
+import sys
+import os
+
 from fastapi import FastAPI, Depends, status, HTTPException
 from fastapi.requests import Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
+from sqlalchemy.orm import Session
+from psycopg2.errors import UniqueViolation
+from sqlalchemy.exc import IntegrityError
 
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from models import create_db, get_db, DataFetcher
+from schema import (
+    MasterList,
+    MasterListResponse,
+    MasterListCreate,
+    MasterListUpdate,
+    ListItem,
+    ListItemResponse,
+    ListItemCreate,
+    ListItemUpdate,
+)
+
+class UniqueException(Exception):
+    def __init__(self, unique_value: str):
+        self.unique_value = unique_value
 
 app = FastAPI(root_path='/api')
 
+
+@app.on_event("startup")
+def on_startup():
+    create_db()
+
 # list of allowed origins
 origins = [
-    "http://localhost:5173",
-    "http://vcm-45508.vm.duke.edu"
+    "http://localhost:5173"
 ]
 
 app.add_middleware(
@@ -20,6 +47,20 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+@app.exception_handler(Exception)
+async def unicorn_exception_handler(request: Request, exc: Exception):
+    return JSONResponse(
+        status_code=418,
+        content={"detail": f"Oops! Something went wrong."},
+    )
+
+@app.exception_handler(UniqueException)
+async def unique_exception_handler(request: Request, exc: UniqueException):
+    return JSONResponse(
+        status_code=409,
+        content={"detail": f"An entry for '{exc.unique_value}' already exists in the system!"},
+    )
 
 
 @app.get("/")
@@ -40,27 +81,87 @@ def query_mean_model(query: str):
         content = { "message": answer }
     )
 
-@app.get("/traditional")
-def query_traditional_model(query: str):
-    """
-    Query endpoint for the traditional model
-    """
-    # Pass query to some function
-    answer = f"Response to the traditional query : {query}"
-    # answer = f(query) 
-    return JSONResponse(
-        content = {"message": answer}
-    )
+@app.post("/master-lists", response_model=MasterListResponse, status_code=status.HTTP_201_CREATED)
+def create_master_list(master_list: MasterListCreate, db: Session = Depends(get_db)):
+    db_master_list = MasterList(title=master_list.title, description=master_list.description)
+    db.add(db_master_list)
+    try:
+        db.commit()
+    except (IntegrityError, ValueError) as e:
+        db.rollback()
+        if "UNIQUE constraint failed" not in str(e):
+            print("No unique constraint")
+            print(e)
+            raise
+        print("Unique constraint")
+        raise UniqueException(master_list.title)
+    db.refresh(db_master_list)
+    return db_master_list
 
 
-@app.get("/deep-learning")
-def query_deep_learning_model(query: str):
-    """
-    Query endpoint for the deep learning model
-    """
-    # Pass query to some function
-    answer = f"Response to the deep learning model query : {query}"
-    # answer = f(query) 
-    return JSONResponse(
-        content = {"message": answer}
+@app.get("/master-lists", response_model=list[MasterListResponse])
+def read_master_lists(db: Session = Depends(get_db)):
+    return DataFetcher.get_master_lists(db)
+
+
+@app.put("/master-lists/{master_list_id}", response_model=MasterListResponse)
+def update_master_list(master_list_id: int, master_list: MasterListUpdate, db: Session = Depends(get_db)):
+    db_master_list = DataFetcher.get_master_list(db, master_list_id)
+    if db_master_list is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Master list not found")
+    for field, value in master_list.model_dump(exclude_unset=True).items():
+        setattr(db_master_list, field, value)
+    db.commit()
+    db.refresh(db_master_list)
+    return db_master_list
+
+
+@app.delete("/master-lists/{master_list_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_master_list(master_list_id: int, db: Session = Depends(get_db)):
+    db_master_list = DataFetcher.get_master_list(db, master_list_id)
+    if db_master_list is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Master list not found")
+    db.delete(db_master_list)
+    db.commit()
+
+
+@app.post("/list-items", response_model=ListItemResponse, status_code=status.HTTP_201_CREATED)
+def create_list_item(list_item: ListItemCreate, db: Session = Depends(get_db)):
+    if DataFetcher.get_master_list(db, list_item.list_id) is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Master list not found")
+    db_list_item = ListItem(
+        list_id=list_item.list_id,
+        item=list_item.item,
+        description=list_item.description,
+        photo=list_item.photo,
     )
+    db.add(db_list_item)
+    db.commit()
+    db.refresh(db_list_item)
+    return db_list_item
+
+
+@app.get("/list-items", response_model=list[ListItemResponse])
+def read_list_items(list_id: int, db: Session = Depends(get_db)):
+    return DataFetcher.get_list_items(db, list_id)
+
+
+@app.put("/list-items/{list_item_id}", response_model=ListItemResponse)
+def update_list_item(list_item_id: int, list_item: ListItemUpdate, db: Session = Depends(get_db)):
+    db_list_item = DataFetcher.get_list_item(db, list_item_id)
+    if db_list_item is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="List item not found")
+    for field, value in list_item.model_dump(exclude_unset=True).items():
+        setattr(db_list_item, field, value)
+    db.commit()
+    db.refresh(db_list_item)
+    return db_list_item
+
+
+@app.delete("/list-items/{list_item_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_list_item(list_item_id: int, db: Session = Depends(get_db)):
+    db_list_item = DataFetcher.get_list_item(db, list_item_id)
+    if db_list_item is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="List item not found")
+    db.delete(db_list_item)
+    db.commit()
