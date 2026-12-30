@@ -1,0 +1,17 @@
+@use "./base" as *;
+
+.description {
+    line-height: 1.75rem;
+
+    @media only screen and (max-width: $bp-small) {
+        line-height: 1.25rem;
+    }
+}
+
+.mainCard {
+    padding: 5rem;
+
+    @media only screen and (max-width: $bp-small) {
+        padding: 2rem;
+    }
+}

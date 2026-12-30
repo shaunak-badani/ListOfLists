@@ -1,4 +1,4 @@
-import './App.css'
+import './App.scss'
 import { Card } from "@/components/ui/card"
 // import { SidebarProvider } from './components/ui/sidebar'
 // import Sidebar from './components/custom-sidebar'
@@ -21,13 +21,12 @@ function App() {
 
       <ErrorOverlay />
       
-        <Card className="grid grid-cols-3 grid-gap-4">
-          <div className="col-span-1" />
-          <div className="header p-6 text-4xl font-extrabold lg:text-4xl">
+        <Card className="">
+          <div className="p-6 text-4xl font-extrabold">
             AppName
           </div>
         </Card>
-        <div className="min-h-screen p-8 pb-8 sm:p-8">      
+        <div className="contentWrapper">      
           <main className="max-w-4xl mx-auto flex flex-col gap-16">
           <Routes>
             <Route path="/" element={<Home />} />
