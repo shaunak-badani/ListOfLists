@@ -28,7 +28,7 @@ function App() {
           </div>
         </Card>
         <div className="contentWrapper">      
-          <main className="max-w-4xl mx-auto flex flex-col gap-16">
+          <main className="max-w-4xl mx-auto flex flex-col gap-8">
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/item/:listId" element={<ListItems />} />
