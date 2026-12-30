@@ -31,6 +31,8 @@ const Mean = () => {
     const [lists, setLists] = useState<List[]>([]);
 
     const [isAdding, setAdding] = useState<boolean>(false);
+    const [newTitle, setNewTitle] = useState("");
+    const [newDescription, setNewDescription] = useState("");
 
     useEffect(() => {
         const fetchTasks = async () => {
@@ -67,20 +69,55 @@ const Mean = () => {
         }
     }
 
+    const handleAddList = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setLoading(true);
+        try {
+            const newList: List = (await backendClient.post("/master-lists", {
+                title: newTitle,
+                description: newDescription
+            })).data;
+            setLists(prevLists => [...prevLists, newList]);
+            setNewTitle("");
+            setNewDescription("");
+            setAdding(false);
+        }
+        catch (err) {
+            console.log("Error :", err);
+        }
+        finally {
+            setLoading(false);
+        }
+    }
+
     let newListItem = null;
 
     if(isAdding)
     {
         newListItem = (
             <Item className="taskWrapper border-gray-400 flex-col content-center" variant="outline" size="default">
-                <ItemContent>
-                    <Input type="text" className="mb-4" placeholder="Title"/>
-                    <ItemDescription><Textarea placeholder="Description"/></ItemDescription>
-                </ItemContent>
-                <Button type="submit" className="bg-green-500">
-                    <Check />
-                </Button>
-            </Item> 
+                <form onSubmit={handleAddList} className="flex w-full flex-col gap-4">
+                    <ItemContent>
+                        <Input
+                            type="text"
+                            className="mb-4"
+                            placeholder="Title"
+                            value={newTitle}
+                            onChange={(e) => setNewTitle(e.target.value)}
+                        />
+                        <ItemDescription>
+                            <Textarea
+                                placeholder="Description"
+                                value={newDescription}
+                                onChange={(e) => setNewDescription(e.target.value)}
+                            />
+                        </ItemDescription>
+                    </ItemContent>
+                    <Button type="submit" className="bg-green-500">
+                        <Check />
+                    </Button>
+                </form>
+            </Item>
         );
     }
 
