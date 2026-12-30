@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
-import { Check, PencilIcon, Plus, Trash2 } from "lucide-react";
+import { Link, useParams } from "react-router-dom";
+import { ArrowLeft, Check, PencilIcon, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -150,6 +150,11 @@ const ListItems = () => {
 
     return (
         <>
+            <Link to="/">
+                <Button variant="outline" className="rounded-2xl mb-4">
+                    <ArrowLeft />
+                </Button>
+            </Link>
             {list && <h6 className="text-xl">{list.title}</h6>}
             <div className="listItemsWrapper">
                 <div>
