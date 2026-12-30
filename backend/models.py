@@ -1,9 +1,9 @@
 from sqlalchemy import create_engine, Column, Integer, String
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker
-from schema import Base, User
+from schema import Base, MasterList, ListItem
 
-DATABASE_URL = "postgresql://postgres:password@localhost:5432/app_db"
+DATABASE_URL = "sqlite+libsql://localhost:8080?secure=false"
 engine = create_engine(DATABASE_URL)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
@@ -21,11 +21,21 @@ def get_db():
 class DataFetcher:
 
     @classmethod
-    def get_users(cls, db):
-        users = db.query(User).all()
-        return users
-    
+    def get_master_lists(cls, db):
+        master_lists = db.query(MasterList).all()
+        return master_lists
+
     @classmethod
-    def get_user(cls, db, user_id):
-        user = db.query(User).filter(User.id == user_id).first()
-        return user
+    def get_master_list(cls, db, master_list_id):
+        master_list = db.query(MasterList).filter(MasterList.id == master_list_id).first()
+        return master_list
+
+    @classmethod
+    def get_list_items(cls, db, list_id):
+        list_items = db.query(ListItem).filter(ListItem.list_id == list_id).all()
+        return list_items
+
+    @classmethod
+    def get_list_item(cls, db, list_item_id):
+        list_item = db.query(ListItem).filter(ListItem.id == list_item_id).first()
+        return list_item

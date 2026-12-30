@@ -24,13 +24,17 @@ uvicorn src.main:app --reload
 ```
 
 - Database
+
+The app uses [Cloudflare D1](https://developers.cloudflare.com/d1/) in production, which is SQLite-based. For local development, we run [sqld](https://github.com/tursodatabase/libsql) (the open-source libSQL server) in Docker, which speaks the same SQLite dialect.
+
 ```bash
 sudo docker compose -f docker-compose-db.yml up
 ```
-To connect to the dockerized db container, 
+
+To connect to the dockerized db container with the [libSQL shell](https://github.com/tursodatabase/libsql-shell-go) (`brew install libsql-shell` or see the repo for other install options),
 
 ```bash
-docker exec -it my-fastapi-db psql -U postgres -d app_db
+libsql --url http://localhost:8080
 ```
 
 
