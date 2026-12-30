@@ -142,7 +142,7 @@ const TaskItem = ({ list } : { list : List }) => {
                 <Link to={`/item/${list.id}`}>
                     <ItemTitle className="hover:underline">{list.title}</ItemTitle>
                 </Link>
-                <ItemDescription>{list.description}</ItemDescription>
+                <ItemDescription className="text-start">{list.description}</ItemDescription>
             </ItemContent>
         </Item> 
     )
