@@ -23,7 +23,7 @@ function App() {
       
         <Card className="">
           <div className="p-6 text-4xl font-extrabold">
-            AppName
+            List of Lists
           </div>
         </Card>
         <div className="contentWrapper">      
