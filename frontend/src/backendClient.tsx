@@ -9,17 +9,19 @@ const backendClient = axios.create({
     baseURL: apiURL
 });
 
+const GENERIC_MESSAGE = "Something went wrong. Please try again later.";
+
 backendClient.interceptors.response.use(
     (response) => response,
     (error) => {
         const message =
-            error.response?.data?.detail || "Something went wrong with the API.";
+            error.response?.data?.detail || GENERIC_MESSAGE;
         const status = error.response?.status;
 
         log("API error:", { status, message });
-        
+
         globalStore.getState().setError(message);
-        return Promise.resolve({ data: null, error: { message } });
+        return Promise.reject({ data: null, error: { message } });
     }
   );
 

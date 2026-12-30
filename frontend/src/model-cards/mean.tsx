@@ -19,13 +19,20 @@ const Mean = () => {
 
     const handlePromptInput = async(query: string) => {
         setLoading(true);
-        const response = await backendClient.get("/mean", {
-            params: {
-                query: query
-            }
-        });
-        setResponse(response.data.message);
-        setLoading(false);
+        try {
+            const response = await backendClient.get("/mean", {
+                params: {
+                    query: query
+                }
+            })
+            setResponse(response.data.message);
+        }
+        catch (err) {
+            console.log("Error :", err);
+        }
+        finally {
+            setLoading(false);
+        }
     }
 
     return (
