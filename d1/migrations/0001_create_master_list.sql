@@ -1,0 +1,5 @@
+CREATE TABLE IF NOT EXISTS master_list (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    title TEXT NOT NULL UNIQUE,
+    description TEXT
+);

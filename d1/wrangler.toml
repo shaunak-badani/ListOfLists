@@ -1,0 +1,7 @@
+name = "list-of-lists-d1"
+compatibility_date = "2024-01-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "list-of-lists-db"
+database_id = "8c0162ac-1a4b-47e3-84f5-d497704780c4"
