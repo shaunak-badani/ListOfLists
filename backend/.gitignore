@@ -1,3 +1,6 @@
 **/__pycache__
 
 **/.venv
+**/*.db
+.wrangler
+python_modules

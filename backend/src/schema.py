@@ -1,6 +1,6 @@
 from sqlalchemy import Column, Integer, String, Text, ForeignKey
 from sqlalchemy.orm import declarative_base
-from pydantic import BaseModel
+from pydantic import BaseModel,  ConfigDict
 from typing import Optional
 
 Base = declarative_base()
@@ -14,8 +14,7 @@ class MasterList(Base):
     def __repr__(self):
         return f"<MasterList id={self.id} title={self.title}>"
 
-    class Config:
-        orm_mode = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class MasterListResponse(BaseModel):
@@ -23,9 +22,7 @@ class MasterListResponse(BaseModel):
     title: str
     description: Optional[str] = None
 
-    class Config:
-        orm_mode = True  # This tells Pydantic to treat the SQLAlchemy model as a dict
-
+    model_config = ConfigDict(from_attributes=True)
 
 class ListItem(Base):
     __tablename__ = "lists"
@@ -38,8 +35,7 @@ class ListItem(Base):
     def __repr__(self):
         return f"<ListItem id={self.id} item={self.item}>"
 
-    class Config:
-        orm_mode = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class ListItemResponse(BaseModel):
@@ -48,10 +44,7 @@ class ListItemResponse(BaseModel):
     item: str
     description: Optional[str] = None
     photo: Optional[str] = None
-
-    class Config:
-        orm_mode = True  # This tells Pydantic to treat the SQLAlchemy model as a dict
-
+    model_config = ConfigDict(from_attributes=True)
 
 class MasterListCreate(BaseModel):
     title: str

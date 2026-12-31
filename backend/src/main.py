@@ -1,6 +1,3 @@
-import sys
-import os
-
 from fastapi import FastAPI, Depends, status, HTTPException
 from fastapi.requests import Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -9,9 +6,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 
-sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-
-from models import create_db, get_db, DataFetcher
+from models import get_db, DataFetcher
 from schema import (
     MasterList,
     MasterListResponse,
@@ -29,10 +24,10 @@ class UniqueException(Exception):
 
 app = FastAPI(root_path='/api')
 
-
-@app.on_event("startup")
-def on_startup():
-    create_db()
+# D1 schema is managed by the migrations in d1/migrations/, applied via
+# `wrangler d1 migrations apply` (see d1-migrate.yml) - there's no startup
+# hook to create tables here, since table creation needs a Request-bound
+# D1 binding (see models.create_db) that doesn't exist at process boot.
 
 # list of allowed origins
 origins = [
@@ -164,3 +159,18 @@ def delete_list_item(list_item_id: int, db: Session = Depends(get_db)):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="List item not found")
     db.delete(db_list_item)
     db.commit()
+
+
+## CLOUDFLARE WORKERS CONFIGURATION
+# `workers`/`asgi` only exist inside the Pyodide Workers runtime (via
+# `uv run pywrangler dev`/`deploy`) - guarded so a plain `uvicorn main:app`
+# run still boots and uses the local-fallback DB path in models.py.
+try:
+    from workers import WorkerEntrypoint
+    import asgi
+
+    class Default(WorkerEntrypoint):
+        async def fetch(self, request):
+            return await asgi.fetch(app, request.js_object, self.env)
+except ImportError:
+    pass

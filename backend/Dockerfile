@@ -12,9 +12,6 @@ RUN apt-get update && apt-get install -y \
     gcc g++ python3-dev build-essential cmake make wget unzip && \
     rm -rf /var/lib/apt/lists/*
 
-# Install pytorch
-RUN pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu
-
 # Install dependencies
 RUN pip install --no-cache-dir -r requirements.txt
 

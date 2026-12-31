@@ -1,9 +1,9 @@
-fastapi==0.115.12
+fastapi==0.128.0
 importlib-metadata==8.0.0
 jaraco.collections==5.1.0
 packaging==24.2
 platformdirs==4.2.2
-sqlalchemy==2.0.40
-sqlalchemy-libsql==0.2.0
+sqlalchemy==2.1.4
+sqlalchemy-cloudflare-d1==0.4.1
 tomli==2.0.1
 uvicorn==0.34.1

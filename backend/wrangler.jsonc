@@ -1,0 +1,23 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "list-of-lists-backend",
+  "main": "src/main.py",
+  "compatibility_date": "2026-11-11",
+  "compatibility_flags": ["python_workers"],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "list-of-lists-db",
+      "database_id": "8c0162ac-1a4b-47e3-84f5-d497704780c4",
+      "remote": false
+    }
+  ],
+  "observability": {
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1,
+      "invocation_logs": true,
+      "persist": true
+    }
+  }
+}

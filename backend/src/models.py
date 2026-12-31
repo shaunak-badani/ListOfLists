@@ -1,20 +1,47 @@
-from sqlalchemy import create_engine, Column, Integer, String
-from sqlalchemy.ext.declarative import declarative_base
+from fastapi import Request
+from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
-from schema import Base, MasterList, ListItem
 from sqlalchemy.pool import NullPool
+from sqlalchemy_cloudflare_d1 import create_engine_from_binding
 
-DATABASE_URL = "sqlite+libsql://localhost:8080?secure=false"
-engine = create_engine(DATABASE_URL, poolclass=NullPool)
-SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+from schema import Base, MasterList, ListItem
 
-def create_db():
-    Base.metadata.create_all(bind=engine)
+# Used only when there's no Worker env in scope - e.g. a plain `uvicorn` run
+# without wrangler. The real local/prod path is `uv run pywrangler dev` /
+# `deploy`, which always provides the D1 binding below.
+LOCAL_FALLBACK_DATABASE_URL = "sqlite:///./list_of_lists.db"
 
-def get_db():
+
+def get_session_local(request: Request):
+    env = request.scope.get("env")  # only set when running in a Worker
+    if env is not None:
+        engine = create_engine_from_binding(env.DB)  # name must match the binding in wrangler.jsonc
+    else:
+        engine = create_engine(
+            LOCAL_FALLBACK_DATABASE_URL,
+            poolclass=NullPool,
+            connect_args={"check_same_thread": False},
+        )
+    return sessionmaker(autocommit=False, autoflush=False, bind=engine)
+
+
+def get_db(request: Request):
+    SessionLocal = get_session_local(request)
     db = SessionLocal()
     try:
         yield db
+    finally:
+        db.close()
+
+
+def create_db(request: Request):
+    """Only needed for the local-fallback path - D1 schema is managed by
+    the migrations in d1/migrations/ (see d1-migrate.yml / `wrangler d1
+    migrations apply`), not by this call."""
+    SessionLocal = get_session_local(request)
+    db = SessionLocal()
+    try:
+        Base.metadata.create_all(bind=db.get_bind())
     finally:
         db.close()
 
