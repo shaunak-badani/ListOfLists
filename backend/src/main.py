@@ -31,7 +31,8 @@ app = FastAPI(root_path='/api')
 
 # list of allowed origins
 origins = [
-    "http://localhost:5173"
+    "http://localhost:5173",
+    "https://shaunak-badani.com"
 ]
 
 app.add_middleware(
