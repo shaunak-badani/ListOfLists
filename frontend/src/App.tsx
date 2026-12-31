@@ -7,14 +7,14 @@ import ErrorOverlay from './model-cards/error-overlay'
 import { Routes, Route } from "react-router-dom";
 import Home from './pages/Home'
 import ListItems from './pages/ListItems'
-import { BrowserRouter } from "react-router-dom";
+import { HashRouter } from "react-router-dom";
 
 function App() {
   const error = useGlobalStore(state => state.error);
   console.log("Error: ", error);
 
   return (
-    <BrowserRouter>
+    <HashRouter>
     <>
     <div>
       {/* <SidebarProvider> */}
@@ -43,7 +43,7 @@ function App() {
     
       
     </>
-    </BrowserRouter>
+    </HashRouter>
   )
 }
 

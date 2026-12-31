@@ -25,8 +25,6 @@ interface List {
 const Mean = () => {
 
     const [isLoading, setLoading] = useState(false);
-    const [query, setQuery] = useState("");
-    const [response, setResponse] = useState("");
 
     const [lists, setLists] = useState<List[]>([]);
 
@@ -52,24 +50,6 @@ const Mean = () => {
         };
         fetchTasks();
     }, []);
-
-    const handlePromptInput = async(query: string) => {
-        setLoading(true);
-        try {
-            const response = await backendClient.get("/mean", {
-                params: {
-                    query: query
-                }
-            })
-            setResponse(response.data.message);
-        }
-        catch (err) {
-            console.log("Error :", err);
-        }
-        finally {
-            setLoading(false);
-        }
-    }
 
     const handleAddList = async (e: React.FormEvent) => {
         e.preventDefault();
